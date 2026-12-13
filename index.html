@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Affiliate Dashboard (Google Sheets + Excel Sync)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS สำหรับอ่านไฟล์ Excel (.xlsx, .xls, .csv) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+        }
+        .tiktok-gradient {
+            background: linear-gradient(135deg, #00f2fe 0%, #ff0050 100%);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between min-h-16 py-2 items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl tiktok-gradient flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
+                        TT
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">TikTok Affiliate Tracker</h1>
+                            <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">โหมดตัวอย่าง (ยังไม่เชื่อมชีท)</span>
+                        </div>
+                        <p class="text-xs text-slate-500">เชื่อมต่อ Google Sheets & อัปโหลดรายงาน Excel รายเดือน</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="monthFilter" onchange="updateDashboard()" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-pink-500">
+                        <option value="ALL">ทุกเดือน (ภาพรวม)</option>
+                    </select>
+
+                    <button onclick="openExcelModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3.5 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1.5">
+                        <span>📊 อัปโหลด Excel</span>
+                    </button>
+
+                    <button onclick="openAddModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-3.5 py-1.5 rounded-lg transition shadow-sm">
+                        <span>+ เพิ่มรายชิ้น</span>
+                    </button>
+
+                    <button onclick="openConfigModal()" class="border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium px-3 py-1.5 rounded-lg transition" title="ตั้งค่าลิงก์ Google Apps Script">
+                        ⚙️ ตั้งค่าชีท
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">ค่าคอมมิชชั่นรวม</p>
+                        <h2 id="kpiCommission" class="text-2xl font-bold text-slate-900 mt-1">฿0.00</h2>
+                    </div>
+                    <span class="p-2 bg-pink-50 text-pink-600 rounded-lg text-sm font-semibold">฿</span>
+                </div>
+                <p id="kpiSubComm" class="text-xs text-slate-500 mt-3">คำนวณจากยอดขายจริงในระบบ</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">ยอดขายรวม (GMV)</p>
+                        <h2 id="kpiGmv" class="text-2xl font-bold text-slate-900 mt-1">฿0.00</h2>
+                    </div>
+                    <span class="p-2 bg-cyan-50 text-cyan-600 rounded-lg text-sm font-semibold">GMV</span>
+                </div>
+                <p id="kpiOrders" class="text-xs text-emerald-600 mt-3 font-medium">จำนวน 0 ออเดอร์</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">ยอดคลิกตะกร้าสินค้า</p>
+                        <h2 id="kpiClicks" class="text-2xl font-bold text-slate-900 mt-1">0</h2>
+                    </div>
+                    <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-semibold">Clicks</span>
+                </div>
+                <p id="kpiProductsCount" class="text-xs text-slate-500 mt-3">จากสินค้าทั้งหมด 0 รายการ</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">อัตราการสั่งซื้อ (CVR)</p>
+                        <h2 id="kpiCvr" class="text-2xl font-bold text-slate-900 mt-1">0.00%</h2>
+                    </div>
+                    <span class="p-2 bg-amber-50 text-amber-600 rounded-lg text-sm font-semibold">CVR</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-3">สัดส่วนออเดอร์ต่อยอดคลิก</p>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-semibold text-slate-900">แนวโน้มรายได้ค่าคอมมิชชั่นรายเดือน</h3>
+                    <span class="text-xs text-slate-400">หน่วย: บาท (THB)</span>
+                </div>
+                <div class="h-64">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-semibold text-slate-900">สัดส่วนค่าคอมฯ ตามหมวดหมู่</h3>
+                </div>
+                <div class="h-64 flex items-center justify-center">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-semibold text-slate-900">รายการสินค้า Affiliate ประจำเดือน</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">แสดงข้อมูลที่ดึงจาก Google Sheets หรือข้อมูลที่อัปโหลดจาก Excel</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="fetchFromGoogleSheet()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-lg transition">
+                        🔄 รีเฟรชข้อมูล
+                    </button>
+                    <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="ค้นหาชื่อสินค้า / หมวดหมู่..." class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                            <th class="py-3.5 px-4 font-semibold">เดือน</th>
+                            <th class="py-3.5 px-4 font-semibold">สินค้า</th>
+                            <th class="py-3.5 px-4 font-semibold">หมวดหมู่</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ราคาขาย</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ค่าคอมฯ (%)</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">คลิก</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ออเดอร์</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ค่าคอมฯ รวม</th>
+                            <th class="py-3.5 px-4 font-semibold text-center">ลิงก์</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 1. Config Google Apps Script URL Modal -->
+    <div id="configModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-lg text-slate-900">⚙️ เชื่อมต่อ Google Apps Script</h3>
+                <button onclick="closeModal('configModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">วาง Web App URL ที่ได้จากการ Deploy Google Apps Script (ลงท้ายด้วย <code class="bg-slate-100 px-1 rounded">/exec</code>) เพื่อซิงก์ข้อมูลกับ Google Sheets</p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Google Apps Script Web App URL</label>
+                    <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                </div>
+                <div class="flex justify-between items-center pt-2">
+                    <button type="button" onclick="clearGasUrl()" class="text-xs text-rose-600 hover:underline">ล้างการเชื่อมต่อ (ใช้ข้อมูลจำลอง)</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeModal('configModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
+                        <button type="button" onclick="saveGasUrl()" class="px-4 py-2 text-sm bg-slate-900 hover:bg-slate-800 text-white font-medium rounded-lg">บันทึกและดึงข้อมูล</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Upload Excel Modal -->
+    <div id="excelModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-bold text-lg text-slate-900">📊 อัปโหลดรายงาน Excel ประจำเดือน</h3>
+                <button onclick="closeModal('excelModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">รองรับไฟล์ <b>.xlsx, .xls, .csv</b> (เช่น ไฟล์รายงานจาก TikTok Shop Affiliate หรือไฟล์สรุปยอดส่วนตัว) ระบบจะจับคู่คอลัมน์ให้อัตโนมัติ</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">1. เลือกเดือนของข้อมูล (ปี-เดือน)</label>
+                    <input type="month" id="excelTargetMonth" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">2. เลือกไฟล์ Excel / CSV</label>
+                    <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelFile(event)" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-50">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="replaceMonthCheck" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                    <span>เขียนทับข้อมูลเดิมของเดือนที่เลือก (ป้องกันข้อมูลซ้ำหากอัปโหลดซ้ำ)</span>
+                </label>
+                <button type="button" onclick="downloadTemplateExcel()" class="text-xs text-indigo-600 hover:underline font-medium shrink-0">
+                    ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx)
+                </button>
+            </div>
+
+            <!-- Preview Table -->
+            <div id="excelPreviewContainer" class="hidden mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-semibold text-slate-700">ตัวอย่างข้อมูลที่อ่านได้ (<span id="excelRowCount">0</span> รายการ)</span>
+                </div>
+                <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-100 text-slate-600 sticky top-0">
+                            <tr>
+                                <th class="p-2">ชื่อสินค้า</th>
+                                <th class="p-2">หมวดหมู่</th>
+                                <th class="p-2 text-right">ราคา</th>
+                                <th class="p-2 text-right">คลิก</th>
+                                <th class="p-2 text-right">ออเดอร์</th>
+                                <th class="p-2 text-right">ค่าคอมฯ (฿)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="excelPreviewBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('excelModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
+                <button type="button" id="btnUploadExcel" disabled onclick="uploadExcelToSheet()" class="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-medium rounded-lg transition">
+                    บันทึกลง Google Sheets
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Add Single Product Modal -->
+    <div id="addModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-slate-900">เพิ่มสินค้า Affiliate รายชิ้น</h3>
+                <button onclick="closeModal('addModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+            </div>
+            <form onsubmit="addSingleProduct(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">เดือน (ปี-เดือน)</label>
+                        <input type="month" id="prodMonth" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">หมวดหมู่</label>
+                        <select id="prodCategory" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                            <option value="อุปกรณ์รถยนต์">อุปกรณ์รถยนต์</option>
+                            <option value="ของใช้ในบ้าน">ของใช้ในบ้าน</option>
+                            <option value="เครื่องครัว">เครื่องครัว</option>
+                            <option value="อิเล็กทรอนิกส์">อิเล็กทรอนิกส์</option>
+                            <option value="สุขภาพและความงาม">สุขภาพและความงาม</option>
+                            <option value="ทั่วไป">ทั่วไป</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อสินค้า</label>
+                    <input type="text" id="prodName" required placeholder="เช่น สเปรย์ขจัดกลิ่นอับ WIBWUB" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ราคาสินค้า (บาท)</label>
+                        <input type="number" id="prodPrice" required min="0" step="0.01" value="149" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ค่าคอมมิชชั่น (%)</label>
+                        <input type="number" id="prodCommRate" required min="0" max="100" step="0.1" value="12" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนคลิก</label>
+                        <input type="number" id="prodClicks" required min="0" value="0" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนออเดอร์</label>
+                        <input type="number" id="prodOrders" required min="0" value="0" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">ลิงก์สินค้า TikTok</label>
+                    <input type="url" id="prodLink" placeholder="https://vt.tiktok.com/..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('addModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
+                    <button type="submit" id="btnSaveSingle" class="px-4 py-2 text-sm bg-pink-600 hover:bg-pink-700 text-white font-medium rounded-lg">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg transform translate-y-24 opacity-0 transition-all duration-300 z-50">
+        แจ้งเตือน
+    </div>
+
+    <script>
+        // ข้อมูลตั้งต้น (กรณีที่ยังไม่ได้เชื่อมต่อ Google Sheets)
+        const sampleProducts = [
+            { month: "2026-11", name: "สเปรย์ขจัดกลิ่นอับในรถยนต์ WIBWUB BANYAKART", category: "อุปกรณ์รถยนต์", price: 149, commRate: 15, clicks: 1120, orders: 64, commission: 1430.40, link: "https://vt.tiktok.com/ZS_wibwub01/" },
+            { month: "2026-11", name: "ชุดน้ำยาเช็ดกระจกรถยนต์ LIBITU T88 + 801E เคลือบกันน้ำ", category: "อุปกรณ์รถยนต์", price: 189, commRate: 12, clicks: 980, orders: 51, commission: 1156.68, link: "https://vt.tiktok.com/ZS_libitu88/" },
+            { month: "2026-11", name: "กล่องถนอมอาหารสูญญากาศ ฝาล็อก 4 ด้าน", category: "เครื่องครัว", price: 125, commRate: 10, clicks: 840, orders: 42, commission: 525.00, link: "https://vt.tiktok.com/ZS_kitchen03/" },
+            { month: "2026-12", name: "สเปรย์ขจัดกลิ่นอับในรถยนต์ WIBWUB BANYAKART", category: "อุปกรณ์รถยนต์", price: 149, commRate: 15, clicks: 1420, orders: 86, commission: 1922.10, link: "https://vt.tiktok.com/ZS_wibwub01/" },
+            { month: "2026-12", name: "ชุดน้ำยาเช็ดกระจกรถยนต์ LIBITU T88 + 801E เคลือบกันน้ำ", category: "อุปกรณ์รถยนต์", price: 189, commRate: 12, clicks: 1180, orders: 64, commission: 1451.52, link: "https://vt.tiktok.com/ZS_libitu88/" },
+            { month: "2026-12", name: "พัดลมพกพาความเร็วสูง ปรับได้ 100 ระดับ", category: "อิเล็กทรอนิกส์", price: 259, commRate: 8, clicks: 1650, orders: 71, commission: 1471.12, link: "https://vt.tiktok.com/ZS_fan100/" },
+            { month: "2026-12", name: "ไม้ถูพื้นรีดน้ำอัตโนมัติ หัวหมุน 360 องศา", category: "ของใช้ในบ้าน", price: 179, commRate: 14, clicks: 890, orders: 45, commission: 1127.70, link: "https://vt.tiktok.com/ZS_mop360/" }
+        ];
+
+        let allProducts = [];
+        let parsedExcelItems = [];
+        let revenueChartInstance = null;
+        let categoryChartInstance = null;
+
+        const STORAGE_KEY = 'tiktok_aff_gas_url';
+
+        function getGasUrl() {
+            return localStorage.getItem(STORAGE_KEY) || '';
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = `fixed bottom-5 right-5 ${isError ? 'bg-rose-600' : 'bg-slate-900'} text-white text-sm px-4 py-3 rounded-xl shadow-lg transition-all duration-300 z-50`;
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function formatCurrency(num) {
+            return '฿' + Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // ตั้งค่าเดือนปัจจุบันเป็นค่าเริ่มต้นในฟอร์ม
+        function setDefaultMonths() {
+            const now = new Date();
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            document.getElementById('excelTargetMonth').value = ym;
+            document.getElementById('prodMonth').value = ym;
+        }
+
+        // ดึงข้อมูลจาก Google Sheets
+        async function fetchFromGoogleSheet() {
+            const gasUrl = getGasUrl();
+            const badge = document.getElementById('syncBadge');
+
+            if (!gasUrl) {
+                allProducts = [...sampleProducts];
+                badge.innerText = 'โหมดตัวอย่าง (ยังไม่เชื่อมชีท)';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium';
+                populateMonthFilter();
+                updateDashboard();
+                return;
+            }
+
+            badge.innerText = 'กำลังซิงก์ข้อมูล...';
+            badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium';
+
+            try {
+                const res = await fetch(gasUrl);
+                const json = await res.json();
+                if (json.status === 'success') {
+                    allProducts = json.data || [];
+                    badge.innerText = 'เชื่อมต่อ Google Sheets แล้ว';
+                    badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
+                    populateMonthFilter();
+                    updateDashboard();
+                    showToast('อัปเดตข้อมูลจาก Google Sheets เรียบร้อย');
+                } else {
+                    throw new Error(json.message || 'เกิดข้อผิดพลาดในการอ่านข้อมูล');
+                }
+            } catch (err) {
+                console.error(err);
+                badge.innerText = 'เชื่อมต่อล้มเหลว (ตรวจสอบ URL)';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-medium';
+                showToast('ดึงข้อมูลจากชีทไม่สำเร็จ: ' + err.message, true);
+            }
+        }
+
+        function populateMonthFilter() {
+            const select = document.getElementById('monthFilter');
+            const currentVal = select.value;
+            const months = [...new Set(allProducts.map(p => p.month).filter(Boolean))].sort().reverse();
+
+            select.innerHTML = '<option value="ALL">ทุกเดือน (ภาพรวม)</option>';
+            months.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.innerText = `เดือน ${m}`;
+                select.appendChild(opt);
+            });
+
+            if (months.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function updateDashboard() {
+            const selectedMonth = document.getElementById('monthFilter').value;
+            const filtered = selectedMonth === 'ALL'
+                ? allProducts
+                : allProducts.filter(p => p.month === selectedMonth);
+
+            let totalGmv = 0;
+            let totalComm = 0;
+            let totalClicks = 0;
+            let totalOrders = 0;
+
+            filtered.forEach(p => {
+                const gmv = p.price * p.orders;
+                const comm = p.commission > 0 ? p.commission : (gmv * (p.commRate / 100));
+                totalGmv += gmv;
+                totalComm += comm;
+                totalClicks += Number(p.clicks || 0);
+                totalOrders += Number(p.orders || 0);
+            });
+
+            const cvr = totalClicks > 0 ? ((totalOrders / totalClicks) * 100).toFixed(2) : '0.00';
+
+            document.getElementById('kpiCommission').innerText = formatCurrency(totalComm);
+            document.getElementById('kpiGmv').innerText = formatCurrency(totalGmv);
+            document.getElementById('kpiOrders').innerText = `จำนวน ${totalOrders.toLocaleString('th-TH')} ออเดอร์`;
+            document.getElementById('kpiClicks').innerText = totalClicks.toLocaleString('th-TH');
+            document.getElementById('kpiProductsCount').innerText = `จากสินค้าทั้งหมด ${filtered.length} รายการ`;
+            document.getElementById('kpiCvr').innerText = cvr + '%';
+
+            renderCharts(filtered);
+            renderTable();
+        }
+
+        function renderCharts(filteredProducts) {
+            // 1. กราฟแท่ง/เส้น รายได้แยกตามเดือน (ใช้ข้อมูลทั้งหมดเพื่อดูแนวโน้มรายเดือน)
+            const monthlyMap = {};
+            allProducts.forEach(p => {
+                if (!p.month) return;
+                const comm = p.commission > 0 ? p.commission : (p.price * p.orders * (p.commRate / 100));
+                monthlyMap[p.month] = (monthlyMap[p.month] || 0) + comm;
+            });
+
+            const sortedMonths = Object.keys(monthlyMap).sort();
+            const monthlyRevenues = sortedMonths.map(m => Number(monthlyMap[m].toFixed(2)));
+
+            const ctxRev = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChartInstance) revenueChartInstance.destroy();
+
+            revenueChartInstance = new Chart(ctxRev, {
+                type: 'bar',
+                data: {
+                    labels: sortedMonths.length ? sortedMonths : ['ไม่มีข้อมูล'],
+                    datasets: [{
+                        label: 'ค่าคอมมิชชั่นรายเดือน (บาท)',
+                        data: monthlyRevenues.length ? monthlyRevenues : [0],
+                        backgroundColor: 'rgba(255, 0, 80, 0.85)',
+                        borderRadius: 6,
+                        maxBarThickness: 48
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. กราฟโดนัท สัดส่วนตามหมวดหมู่ (ตามเดือนที่เลือก)
+            const catMap = {};
+            filteredProducts.forEach(p => {
+                const cat = p.category || 'ทั่วไป';
+                const comm = p.commission > 0 ? p.commission : (p.price * p.orders * (p.commRate / 100));
+                catMap[cat] = (catMap[cat] || 0) + comm;
+            });
+
+            const catLabels = Object.keys(catMap);
+            const catValues = catLabels.map(c => Number(catMap[c].toFixed(2)));
+
+            const ctxCat = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChartInstance) categoryChartInstance.destroy();
+
+            categoryChartInstance = new Chart(ctxCat, {
+                type: 'doughnut',
+                data: {
+                    labels: catLabels.length ? catLabels : ['ไม่มีข้อมูล'],
+                    datasets: [{
+                        data: catValues.length ? catValues : [1],
+                        backgroundColor: ['#ff0050', '#00f2fe', '#6366f1', '#10b981', '#f59e0b', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Prompt', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function renderTable() {
+            const selectedMonth = document.getElementById('monthFilter').value;
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const tbody = document.getElementById('productTableBody');
+            tbody.innerHTML = '';
+
+            const filtered = allProducts.filter(p => {
+                const matchMonth = selectedMonth === 'ALL' || p.month === selectedMonth;
+                const matchQuery = (p.name || '').toLowerCase().includes(query) || (p.category || '').toLowerCase().includes(query);
+                return matchMonth && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-sm">ไม่พบข้อมูลสินค้าในเงื่อนไขที่เลือก</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const comm = p.commission > 0 ? p.commission : (p.price * p.orders * (p.commRate / 100));
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-xs font-medium text-slate-500 whitespace-nowrap">${p.month || '-'}</td>
+                    <td class="py-3 px-4 font-medium text-slate-900 max-w-xs truncate" title="${p.name}">${p.name}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">${p.category || 'ทั่วไป'}</span></td>
+                    <td class="py-3 px-4 text-right text-slate-600">฿${Number(p.price).toLocaleString()}</td>
+                    <td class="py-3 px-4 text-right font-medium text-pink-600">${p.commRate}%</td>
+                    <td class="py-3 px-4 text-right text-slate-600">${Number(p.clicks).toLocaleString()}</td>
+                    <td class="py-3 px-4 text-right text-slate-600">${Number(p.orders).toLocaleString()}</td>
+                    <td class="py-3 px-4 text-right font-semibold text-emerald-600">${formatCurrency(comm)}</td>
+                    <td class="py-3 px-4 text-center">
+                        ${p.link ? `<button onclick="copyLink('${p.link}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1 rounded-lg transition">คัดลอก</button>` : '<span class="text-xs text-slate-300">-</span>'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function copyLink(link) {
+            navigator.clipboard.writeText(link);
+            showToast('คัดลอกลิงก์สินค้าเรียบร้อยแล้ว!');
+        }
+
+        // การจัดการ Modal
+        function openConfigModal() {
+            document.getElementById('gasUrlInput').value = getGasUrl();
+            openModal('configModal');
+        }
+        function openExcelModal() {
+            parsedExcelItems = [];
+            document.getElementById('excelFileInput').value = '';
+            document.getElementById('excelPreviewContainer').classList.add('hidden');
+            document.getElementById('btnUploadExcel').disabled = true;
+            openModal('excelModal');
+        }
+        function openAddModal() {
+            openModal('addModal');
+        }
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function saveGasUrl() {
+            const url = document.getElementById('gasUrlInput').value.trim();
+            if (!url) {
+                showToast('กรุณากรอก URL ของ Google Apps Script', true);
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY, url);
+            closeModal('configModal');
+            fetchFromGoogleSheet();
+        }
+
+        function clearGasUrl() {
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById('gasUrlInput').value = '';
+            closeModal('configModal');
+            fetchFromGoogleSheet();
+        }
+
+        // อ่านและแปลงไฟล์ Excel (.xlsx, .xls, .csv)
+        function handleExcelFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+                    parsedExcelItems = rawRows.map(row => {
+                        // ระบบจับคู่ชื่อคอลัมน์อัตโนมัติ (รองรับทั้งภาษาไทย อังกฤษ และไฟล์ Export จาก TikTok)
+                        const keys = Object.keys(row);
+                        const findVal = (patterns) => {
+                            const foundKey = keys.find(k => patterns.some(p => k.toLowerCase().includes(p)));
+                            return foundKey ? row[foundKey] : '';
+                        };
+
+                        const cleanNum = (val) => {
+                            if (typeof val === 'number') return val;
+                            const num = parseFloat(String(val).replace(/[^0-9.-]+/g, ''));
+                            return isNaN(num) ? 0 : num;
+                        };
+
+                        const name = String(findVal(['ชื่อสินค้า', 'product name', 'product', 'item', 'สินค้า'])).trim();
+                        const category = String(findVal(['หมวดหมู่', 'category', 'กลุ่ม']) || 'ทั่วไป').trim();
+                        const price = cleanNum(findVal(['ราคา', 'price', 'unit price']));
+                        const commRate = cleanNum(findVal(['อัตราค่าคอม', 'commrate', 'commission rate', 'ค่าคอมฯ (%)', 'rate', '%']));
+                        const clicks = cleanNum(findVal(['คลิก', 'click', 'views', 'ยอดคลิก']));
+                        const orders = cleanNum(findVal(['ออเดอร์', 'คำสั่งซื้อ', 'order', 'sold', 'จำนวนขาย']));
+                        let commission = cleanNum(findVal(['ค่าคอมมิชชั่น', 'รายได้', 'commission', 'est. commission', 'earned']));
+                        const link = String(findVal(['ลิงก์', 'link', 'url'])).trim();
+
+                        if (commission === 0 && price > 0 && orders > 0 && commRate > 0) {
+                            commission = Number((price * orders * (commRate / 100)).toFixed(2));
+                        }
+
+                        return { name, category, price, commRate, clicks, orders, commission, link };
+                    }).filter(item => item.name !== '');
+
+                    renderExcelPreview();
+                } catch (err) {
+                    console.error(err);
+                    showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์', true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function renderExcelPreview() {
+            const container = document.getElementById('excelPreviewContainer');
+            const tbody = document.getElementById('excelPreviewBody');
+            const countSpan = document.getElementById('excelRowCount');
+            const btnUpload = document.getElementById('btnUploadExcel');
+
+            tbody.innerHTML = '';
+            countSpan.innerText = parsedExcelItems.length;
+
+            if (parsedExcelItems.length === 0) {
+                container.classList.add('hidden');
+                btnUpload.disabled = true;
+                showToast('ไม่พบคอลัมน์ชื่อสินค้าในไฟล์ กรุณาใช้ไฟล์ตัวอย่าง', true);
+                return;
+            }
+
+            parsedExcelItems.slice(0, 50).forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2 truncate max-w-[180px]" title="${item.name}">${item.name}</td>
+                    <td class="p-2">${item.category}</td>
+                    <td class="p-2 text-right">฿${item.price.toLocaleString()}</td>
+                    <td class="p-2 text-right">${item.clicks.toLocaleString()}</td>
+                    <td class="p-2 text-right">${item.orders.toLocaleString()}</td>
+                    <td class="p-2 text-right font-medium text-emerald-600">฿${item.commission.toLocaleString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            container.classList.remove('hidden');
+            btnUpload.disabled = false;
+        }
+
+        // ส่งข้อมูล Excel ขึ้น Google Sheets
+        async function uploadExcelToSheet() {
+            const gasUrl = getGasUrl();
+            const targetMonth = document.getElementById('excelTargetMonth').value;
+            const replaceExisting = document.getElementById('replaceMonthCheck').checked;
+
+            if (!targetMonth) {
+                showToast('กรุณาระบุเดือนของข้อมูล', true);
+                return;
+            }
+
+            // กรณีไม่ได้เชื่อม Google Sheets ให้ทดสอบแสดงผลบนหน้าเว็บชั่วคราว
+            if (!gasUrl) {
+                if (replaceExisting) {
+                    allProducts = allProducts.filter(p => p.month !== targetMonth);
+                }
+                const newItems = parsedExcelItems.map(item => ({ ...item, month: targetMonth }));
+                allProducts = [...newItems, ...allProducts];
+                populateMonthFilter();
+                document.getElementById('monthFilter').value = targetMonth;
+                updateDashboard();
+                closeModal('excelModal');
+                showToast(`อัปเดตข้อมูลจำลอง ${newItems.length} รายการ (กรุณาตั้งค่าชีทเพื่อบันทึกถาวร)`);
+                return;
+            }
+
+            const btn = document.getElementById('btnUploadExcel');
+            btn.disabled = true;
+            btn.innerText = 'กำลังบันทึกข้อมูลลงชีท...';
+
+            try {
+                const res = await fetch(gasUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'upload_excel',
+                        month: targetMonth,
+                        replaceExisting: replaceExisting,
+                        items: parsedExcelItems
+                    })
+                });
+                const json = await res.json();
+                if (json.status === 'success') {
+                    closeModal('excelModal');
+                    showToast(`บันทึกข้อมูล ${json.count} รายการลง Google Sheets สำเร็จ!`);
+                    await fetchFromGoogleSheet();
+                    document.getElementById('monthFilter').value = targetMonth;
+                    updateDashboard();
+                } else {
+                    throw new Error(json.message || 'บันทึกไม่สำเร็จ');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('เกิดข้อผิดพลาด: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'บันทึกลง Google Sheets';
+            }
+        }
+
+        // เพิ่มสินค้ารายชิ้น
+        async function addSingleProduct(e) {
+            e.preventDefault();
+            const gasUrl = getGasUrl();
+            const price = parseFloat(document.getElementById('prodPrice').value) || 0;
+            const commRate = parseFloat(document.getElementById('prodCommRate').value) || 0;
+            const orders = parseInt(document.getElementById('prodOrders').value) || 0;
+
+            const newItem = {
+                month: document.getElementById('prodMonth').value,
+                name: document.getElementById('prodName').value.trim(),
+                category: document.getElementById('prodCategory').value,
+                price: price,
+                commRate: commRate,
+                clicks: parseInt(document.getElementById('prodClicks').value) || 0,
+                orders: orders,
+                commission: Number((price * orders * (commRate / 100)).toFixed(2)),
+                link: document.getElementById('prodLink').value.trim()
+            };
+
+            if (!gasUrl) {
+                allProducts.unshift(newItem);
+                populateMonthFilter();
+                updateDashboard();
+                closeModal('addModal');
+                e.target.reset();
+                setDefaultMonths();
+                showToast('เพิ่มสินค้าในโหมดตัวอย่างแล้ว');
+                return;
+            }
+
+            const btn = document.getElementById('btnSaveSingle');
+            btn.disabled = true;
+            btn.innerText = 'กำลังบันทึก...';
+
+            try {
+                const res = await fetch(gasUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'add_single', item: newItem })
+                });
+                const json = await res.json();
+                if (json.status === 'success') {
+                    closeModal('addModal');
+                    e.target.reset();
+                    setDefaultMonths();
+                    showToast('บันทึกข้อมูลลง Google Sheets เรียบร้อย');
+                    await fetchFromGoogleSheet();
+                } else {
+                    throw new Error(json.message);
+                }
+            } catch (err) {
+                showToast('บันทึกไม่สำเร็จ: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'บันทึกข้อมูล';
+            }
+        }
+
+        // สร้างไฟล์ Excel ตัวอย่างให้ดาวน์โหลด
+        function downloadTemplateExcel() {
+            const templateData = [
+                { "ชื่อสินค้า": "สเปรย์ขจัดกลิ่นอับ WIBWUB", "หมวดหมู่": "อุปกรณ์รถยนต์", "ราคา": 149, "ค่าคอมฯ (%)": 15, "คลิก": 1200, "ออเดอร์": 75, "ค่าคอมมิชชั่น": 1676.25, "ลิงก์": "https://vt.tiktok.com/ZS_sample1/" },
+                { "ชื่อสินค้า": "น้ำยาเช็ดกระจก LIBITU T88", "หมวดหมู่": "อุปกรณ์รถยนต์", "ราคา": 189, "ค่าคอมฯ (%)": 12, "คลิก": 950, "ออเดอร์": 50, "ค่าคอมมิชชั่น": 1134.00, "ลิงก์": "https://vt.tiktok.com/ZS_sample2/" }
+            ];
+            const ws = XLSX.utils.json_to_sheet(templateData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "TikTok_Affiliate");
+            XLSX.writeFile(wb, "template_tiktok_affiliate.xlsx");
+        }
+
+        // เริ่มต้นทำงาน
+        setDefaultMonths();
+        fetchFromGoogleSheet();
+    </script>
+</body>
+</html>
