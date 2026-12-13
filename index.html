@@ -34,7 +34,7 @@
                             <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">TikTok Affiliate Tracker</h1>
                             <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">โหมดตัวอย่าง (ยังไม่เชื่อมชีท)</span>
                         </div>
-                        <p class="text-xs text-slate-500">เชื่อมต่อ Google Sheets & อัปโหลดรายงาน Excel รายเดือน</p>
+                        <p class="text-xs text-slate-500">รองรับไฟล์รายงาน TikTok Creator Orders (.xlsx) & ซิงก์ Google Sheets</p>
                     </div>
                 </div>
 
@@ -67,12 +67,12 @@
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-sm font-medium text-slate-500">ค่าคอมมิชชั่นรวม</p>
+                        <p class="text-sm font-medium text-slate-500">ยอดรายได้ค่าคอมมิชชั่นรวม</p>
                         <h2 id="kpiCommission" class="text-2xl font-bold text-slate-900 mt-1">฿0.00</h2>
                     </div>
                     <span class="p-2 bg-pink-50 text-pink-600 rounded-lg text-sm font-semibold">฿</span>
                 </div>
-                <p id="kpiSubComm" class="text-xs text-slate-500 mt-3">คำนวณจากยอดขายจริงในระบบ</p>
+                <p id="kpiSubComm" class="text-xs text-emerald-600 mt-3 font-medium">เฉลี่ยค่าคอมฯ 0.00% ของ GMV</p>
             </div>
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
@@ -83,29 +83,29 @@
                     </div>
                     <span class="p-2 bg-cyan-50 text-cyan-600 rounded-lg text-sm font-semibold">GMV</span>
                 </div>
-                <p id="kpiOrders" class="text-xs text-emerald-600 mt-3 font-medium">จำนวน 0 ออเดอร์</p>
+                <p id="kpiOrders" class="text-xs text-slate-600 mt-3 font-medium">ขายได้ทั้งหมด 0 ชิ้น</p>
             </div>
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-sm font-medium text-slate-500">ยอดคลิกตะกร้าสินค้า</p>
-                        <h2 id="kpiClicks" class="text-2xl font-bold text-slate-900 mt-1">0</h2>
+                        <p class="text-sm font-medium text-slate-500">จำนวนรายการสินค้าที่ขายได้</p>
+                        <h2 id="kpiProductsCount" class="text-2xl font-bold text-slate-900 mt-1">0</h2>
                     </div>
-                    <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-semibold">Clicks</span>
+                    <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-semibold">SKU</span>
                 </div>
-                <p id="kpiProductsCount" class="text-xs text-slate-500 mt-3">จากสินค้าทั้งหมด 0 รายการ</p>
+                <p id="kpiAvgOrder" class="text-xs text-slate-500 mt-3">ค่าคอมฯ เฉลี่ย ฿0.00 / รายการ</p>
             </div>
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-sm font-medium text-slate-500">อัตราการสั่งซื้อ (CVR)</p>
-                        <h2 id="kpiCvr" class="text-2xl font-bold text-slate-900 mt-1">0.00%</h2>
+                        <p class="text-sm font-medium text-slate-500">ช่องทางทำเงินสูงสุด</p>
+                        <h2 id="kpiTopChannel" class="text-2xl font-bold text-slate-900 mt-1">-</h2>
                     </div>
-                    <span class="p-2 bg-amber-50 text-amber-600 rounded-lg text-sm font-semibold">CVR</span>
+                    <span class="p-2 bg-amber-50 text-amber-600 rounded-lg text-sm font-semibold">Top</span>
                 </div>
-                <p class="text-xs text-slate-500 mt-3">สัดส่วนออเดอร์ต่อยอดคลิก</p>
+                <p id="kpiTopChannelSub" class="text-xs text-slate-500 mt-3">สัดส่วนรายได้หลัก</p>
             </div>
         </div>
 
@@ -123,7 +123,7 @@
 
             <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-semibold text-slate-900">สัดส่วนค่าคอมฯ ตามหมวดหมู่</h3>
+                    <h3 class="font-semibold text-slate-900">สัดส่วนค่าคอมฯ ตามประเภทเนื้อหา</h3>
                 </div>
                 <div class="h-64 flex items-center justify-center">
                     <canvas id="categoryChart"></canvas>
@@ -135,14 +135,14 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h3 class="font-semibold text-slate-900">รายการสินค้า Affiliate ประจำเดือน</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">แสดงข้อมูลที่ดึงจาก Google Sheets หรือข้อมูลที่อัปโหลดจาก Excel</p>
+                    <h3 class="font-semibold text-slate-900">สรุปยอดขาย & ค่าคอมมิชชั่นรายสินค้า</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">จัดกลุ่มสินค้าที่ชื่อเหมือนกันในแต่ละเดือนให้อัตโนมัติ เรียงตามค่าคอมมิชชั่นสูงสุด</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="fetchFromGoogleSheet()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-lg transition">
                         🔄 รีเฟรชข้อมูล
                     </button>
-                    <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="ค้นหาชื่อสินค้า / หมวดหมู่..." class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-pink-500">
+                    <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="ค้นหาชื่อสินค้า / ประเภทเนื้อหา..." class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-pink-500">
                 </div>
             </div>
 
@@ -151,14 +151,13 @@
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
                             <th class="py-3.5 px-4 font-semibold">เดือน</th>
-                            <th class="py-3.5 px-4 font-semibold">สินค้า</th>
-                            <th class="py-3.5 px-4 font-semibold">หมวดหมู่</th>
-                            <th class="py-3.5 px-4 font-semibold text-right">ราคาขาย</th>
-                            <th class="py-3.5 px-4 font-semibold text-right">ค่าคอมฯ (%)</th>
-                            <th class="py-3.5 px-4 font-semibold text-right">คลิก</th>
-                            <th class="py-3.5 px-4 font-semibold text-right">ออเดอร์</th>
-                            <th class="py-3.5 px-4 font-semibold text-right">ค่าคอมฯ รวม</th>
-                            <th class="py-3.5 px-4 font-semibold text-center">ลิงก์</th>
+                            <th class="py-3.5 px-4 font-semibold">ชื่อสินค้า</th>
+                            <th class="py-3.5 px-4 font-semibold">ช่องทางหลัก</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ราคาขายเฉลี่ย</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">เรทค่าคอมฯ</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">จำนวนขาย (ชิ้น)</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">ยอดขาย (GMV)</th>
+                            <th class="py-3.5 px-4 font-semibold text-right">รายได้รวมสุดท้าย</th>
                         </tr>
                     </thead>
                     <tbody id="productTableBody" class="divide-y divide-slate-100 text-sm">
@@ -177,7 +176,7 @@
                 <h3 class="font-bold text-lg text-slate-900">⚙️ เชื่อมต่อ Google Apps Script</h3>
                 <button onclick="closeModal('configModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
             </div>
-            <p class="text-xs text-slate-500 mb-4">วาง Web App URL ที่ได้จากการ Deploy Google Apps Script (ลงท้ายด้วย <code class="bg-slate-100 px-1 rounded">/exec</code>) เพื่อซิงก์ข้อมูลกับ Google Sheets</p>
+            <p class="text-xs text-slate-500 mb-4">วาง Web App URL ที่ได้จากการ Deploy Google Apps Script (ลงท้ายด้วย <code class="bg-slate-100 px-1 rounded">/exec</code>)</p>
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Google Apps Script Web App URL</label>
@@ -196,49 +195,55 @@
 
     <!-- 2. Upload Excel Modal -->
     <div id="excelModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center mb-3">
-                <h3 class="font-bold text-lg text-slate-900">📊 อัปโหลดรายงาน Excel ประจำเดือน</h3>
+                <h3 class="font-bold text-lg text-slate-900">📊 อัปโหลดรายงาน Excel จาก TikTok Shop</h3>
                 <button onclick="closeModal('excelModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
             </div>
-            <p class="text-xs text-slate-500 mb-4">รองรับไฟล์ <b>.xlsx, .xls, .csv</b> (เช่น ไฟล์รายงานจาก TikTok Shop Affiliate หรือไฟล์สรุปยอดส่วนตัว) ระบบจะจับคู่คอลัมน์ให้อัตโนมัติ</p>
+            <p class="text-xs text-slate-500 mb-4">รองรับไฟล์รายงานคำสั่งซื้อจาก TikTok Creator Center (<code class="bg-slate-100 px-1 rounded">affiliate_orders_xxxx.xlsx</code>) โดยตรง ระบบจะแยกเดือนจาก <b>วันที่สั่งซื้อ</b> อัตโนมัติ (หรือเลือกกำหนดเดือนเองได้)</p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">1. เลือกเดือนของข้อมูล (ปี-เดือน)</label>
-                    <input type="month" id="excelTargetMonth" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label class="block text-xs font-medium text-slate-700 mb-1">1. เลือกไฟล์ Excel (.xlsx / .csv) (เลือกได้หลายไฟล์พร้อมกัน)</label>
+                    <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" multiple onchange="handleExcelFiles(event)" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-50">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">2. เลือกไฟล์ Excel / CSV</label>
-                    <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelFile(event)" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-slate-50">
+                    <label class="block text-xs font-medium text-slate-700 mb-1">2. โหมดการจัดกลุ่มเดือน</label>
+                    <select id="monthModeSelect" onchange="reprocessLoadedFiles()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
+                        <option value="AUTO_ORDER_DATE" selected>แยกเดือนอัตโนมัติตาม "วันที่สั่งซื้อ" ในไฟล์ (แนะนำ)</option>
+                        <option value="MANUAL_MONTH">บังคับรวมทุกแถวเป็นเดือนที่ระบุเอง</option>
+                    </select>
                 </div>
+            </div>
+
+            <div id="manualMonthBox" class="hidden mb-4">
+                <label class="block text-xs font-medium text-slate-700 mb-1">ระบุเดือนที่ต้องการบันทึก (ปี-เดือน)</label>
+                <input type="month" id="excelTargetMonth" onchange="reprocessLoadedFiles()" class="w-full sm:w-64 text-sm border border-slate-300 rounded-lg px-3 py-2">
             </div>
 
             <div class="flex items-center justify-between mb-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                     <input type="checkbox" id="replaceMonthCheck" checked class="rounded text-emerald-600 focus:ring-emerald-500">
-                    <span>เขียนทับข้อมูลเดิมของเดือนที่เลือก (ป้องกันข้อมูลซ้ำหากอัปโหลดซ้ำ)</span>
+                    <span>เขียนทับข้อมูลเก่าเฉพาะเดือนที่มีอยู่ในไฟล์ที่อัปโหลด (ป้องกันข้อมูลซ้ำเมื่ออัปโหลดซ้ำ)</span>
                 </label>
-                <button type="button" onclick="downloadTemplateExcel()" class="text-xs text-indigo-600 hover:underline font-medium shrink-0">
-                    ดาวน์โหลดไฟล์ตัวอย่าง (.xlsx)
-                </button>
             </div>
 
             <!-- Preview Table -->
             <div id="excelPreviewContainer" class="hidden mb-4">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="text-xs font-semibold text-slate-700">ตัวอย่างข้อมูลที่อ่านได้ (<span id="excelRowCount">0</span> รายการ)</span>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <span class="text-xs font-semibold text-slate-700">สรุปข้อมูลที่อ่านได้: <span id="excelRowCount" class="text-emerald-600">0</span> รายการสินค้า (ครอบคลุมเดือน: <span id="excelMonthsDetected" class="text-pink-600">-</span>)</span>
+                    <span class="text-xs font-semibold text-slate-700">ค่าคอมฯ รวม: <span id="excelTotalCommPreview" class="text-emerald-600">฿0.00</span></span>
                 </div>
-                <div class="max-h-48 overflow-y-auto border border-slate-200 rounded-lg">
+                <div class="max-h-56 overflow-y-auto border border-slate-200 rounded-lg">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-slate-100 text-slate-600 sticky top-0">
                             <tr>
+                                <th class="p-2">เดือน</th>
                                 <th class="p-2">ชื่อสินค้า</th>
-                                <th class="p-2">หมวดหมู่</th>
-                                <th class="p-2 text-right">ราคา</th>
-                                <th class="p-2 text-right">คลิก</th>
-                                <th class="p-2 text-right">ออเดอร์</th>
-                                <th class="p-2 text-right">ค่าคอมฯ (฿)</th>
+                                <th class="p-2">ช่องทาง</th>
+                                <th class="p-2 text-right">ขายได้ (ชิ้น)</th>
+                                <th class="p-2 text-right">GMV (฿)</th>
+                                <th class="p-2 text-right">รายได้รวม (฿)</th>
                             </tr>
                         </thead>
                         <tbody id="excelPreviewBody" class="divide-y divide-slate-100"></tbody>
@@ -259,7 +264,7 @@
     <div id="addModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="font-bold text-lg text-slate-900">เพิ่มสินค้า Affiliate รายชิ้น</h3>
+                <h3 class="font-bold text-lg text-slate-900">เพิ่มรายการสินค้าด้วยตนเอง</h3>
                 <button onclick="closeModal('addModal')" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
             </div>
             <form onsubmit="addSingleProduct(event)" class="space-y-3">
@@ -269,44 +274,38 @@
                         <input type="month" id="prodMonth" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">หมวดหมู่</label>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ประเภทเนื้อหา</label>
                         <select id="prodCategory" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white">
-                            <option value="อุปกรณ์รถยนต์">อุปกรณ์รถยนต์</option>
-                            <option value="ของใช้ในบ้าน">ของใช้ในบ้าน</option>
-                            <option value="เครื่องครัว">เครื่องครัว</option>
-                            <option value="อิเล็กทรอนิกส์">อิเล็กทรอนิกส์</option>
-                            <option value="สุขภาพและความงาม">สุขภาพและความงาม</option>
-                            <option value="ทั่วไป">ทั่วไป</option>
+                            <option value="วิดีโอ">วิดีโอ</option>
+                            <option value="โชว์เคส">โชว์เคส</option>
+                            <option value="LIVE">LIVE</option>
+                            <option value="แชร์ลิงก์">แชร์ลิงก์</option>
                         </select>
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">ชื่อสินค้า</label>
-                    <input type="text" id="prodName" required placeholder="เช่น สเปรย์ขจัดกลิ่นอับ WIBWUB" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                    <input type="text" id="prodName" required placeholder="เช่น Libitu LD3160 น้ำยาล้างหัวฉีด" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">ราคาสินค้า (บาท)</label>
-                        <input type="number" id="prodPrice" required min="0" step="0.01" value="149" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                        <input type="number" id="prodPrice" required min="0" step="0.01" value="134.09" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">ค่าคอมมิชชั่น (%)</label>
-                        <input type="number" id="prodCommRate" required min="0" max="100" step="0.1" value="12" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                        <input type="number" id="prodCommRate" required min="0" max="100" step="0.1" value="10" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนคลิก</label>
-                        <input type="number" id="prodClicks" required min="0" value="0" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนที่ขายได้ (ชิ้น)</label>
+                        <input type="number" id="prodOrders" required min="1" value="1" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">จำนวนออเดอร์</label>
-                        <input type="number" id="prodOrders" required min="0" value="0" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
+                        <label class="block text-xs font-medium text-slate-700 mb-1">รายได้รวมสุดท้าย (บาท)</label>
+                        <input type="number" id="prodCommission" required min="0" step="0.01" value="13.41" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
                     </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">ลิงก์สินค้า TikTok</label>
-                    <input type="url" id="prodLink" placeholder="https://vt.tiktok.com/..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('addModal')" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
@@ -322,18 +321,16 @@
     </div>
 
     <script>
-        // ข้อมูลตั้งต้น (กรณีที่ยังไม่ได้เชื่อมต่อ Google Sheets)
+        // ข้อมูลตั้งต้นตัวอย่าง (กรณีที่ยังไม่เชื่อมต่อ Google Sheets)
         const sampleProducts = [
-            { month: "2026-11", name: "สเปรย์ขจัดกลิ่นอับในรถยนต์ WIBWUB BANYAKART", category: "อุปกรณ์รถยนต์", price: 149, commRate: 15, clicks: 1120, orders: 64, commission: 1430.40, link: "https://vt.tiktok.com/ZS_wibwub01/" },
-            { month: "2026-11", name: "ชุดน้ำยาเช็ดกระจกรถยนต์ LIBITU T88 + 801E เคลือบกันน้ำ", category: "อุปกรณ์รถยนต์", price: 189, commRate: 12, clicks: 980, orders: 51, commission: 1156.68, link: "https://vt.tiktok.com/ZS_libitu88/" },
-            { month: "2026-11", name: "กล่องถนอมอาหารสูญญากาศ ฝาล็อก 4 ด้าน", category: "เครื่องครัว", price: 125, commRate: 10, clicks: 840, orders: 42, commission: 525.00, link: "https://vt.tiktok.com/ZS_kitchen03/" },
-            { month: "2026-12", name: "สเปรย์ขจัดกลิ่นอับในรถยนต์ WIBWUB BANYAKART", category: "อุปกรณ์รถยนต์", price: 149, commRate: 15, clicks: 1420, orders: 86, commission: 1922.10, link: "https://vt.tiktok.com/ZS_wibwub01/" },
-            { month: "2026-12", name: "ชุดน้ำยาเช็ดกระจกรถยนต์ LIBITU T88 + 801E เคลือบกันน้ำ", category: "อุปกรณ์รถยนต์", price: 189, commRate: 12, clicks: 1180, orders: 64, commission: 1451.52, link: "https://vt.tiktok.com/ZS_libitu88/" },
-            { month: "2026-12", name: "พัดลมพกพาความเร็วสูง ปรับได้ 100 ระดับ", category: "อิเล็กทรอนิกส์", price: 259, commRate: 8, clicks: 1650, orders: 71, commission: 1471.12, link: "https://vt.tiktok.com/ZS_fan100/" },
-            { month: "2026-12", name: "ไม้ถูพื้นรีดน้ำอัตโนมัติ หัวหมุน 360 องศา", category: "ของใช้ในบ้าน", price: 179, commRate: 14, clicks: 890, orders: 45, commission: 1127.70, link: "https://vt.tiktok.com/ZS_mop360/" }
+            { month: "2026-11", name: "LibituLD3160[สำหรับรถดีเซล]น้ำยาล้างหัวฉีด", category: "วิดีโอ", price: 134.09, commRate: 10, clicks: 0, orders: 12, commission: 160.92, link: "" },
+            { month: "2026-11", name: "รองเท้าหัวโต รองเท้ารัดส้น ผู้ชาย ADDA รุ่น 55U01", category: "วิดีโอ", price: 124.50, commRate: 5, clicks: 0, orders: 18, commission: 112.05, link: "" },
+            { month: "2026-12", name: "LibituLD3160[สำหรับรถดีเซล]น้ำยาล้างหัวฉีด", category: "วิดีโอ", price: 134.09, commRate: 10, clicks: 0, orders: 15, commission: 201.15, link: "" },
+            { month: "2026-12", name: "ถุงมือเต็มนิ้ว กันลื่น ระบายอากาศได้", category: "โชว์เคส", price: 75.00, commRate: 8, clicks: 0, orders: 22, commission: 132.00, link: "" }
         ];
 
         let allProducts = [];
+        let rawUploadedRows = [];
         let parsedExcelItems = [];
         let revenueChartInstance = null;
         let categoryChartInstance = null;
@@ -350,14 +347,32 @@
             toast.className = `fixed bottom-5 right-5 ${isError ? 'bg-rose-600' : 'bg-slate-900'} text-white text-sm px-4 py-3 rounded-xl shadow-lg transition-all duration-300 z-50`;
             setTimeout(() => {
                 toast.classList.add('translate-y-24', 'opacity-0');
-            }, 3000);
+            }, 3500);
         }
 
         function formatCurrency(num) {
             return '฿' + Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // ตั้งค่าเดือนปัจจุบันเป็นค่าเริ่มต้นในฟอร์ม
+        // แปลงวันที่หรือข้อความให้เป็นรูปแบบ YYYY-MM เสมอ
+        function normalizeMonth(val) {
+            if (!val) return '';
+            const str = String(val).trim();
+            if (/^\d{4}-\d{2}$/.test(str)) return str;
+            // รองรับรูปแบบ DD/MM/YYYY HH:mm:ss ของ TikTok เช่น "09/12/2026 18:58:18"
+            const dmyMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+            if (dmyMatch) {
+                const m = dmyMatch[2].padStart(2, '0');
+                const y = dmyMatch[3];
+                return `${y}-${m}`;
+            }
+            const d = new Date(str);
+            if (!isNaN(d.getTime())) {
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            }
+            return str;
+        }
+
         function setDefaultMonths() {
             const now = new Date();
             const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -386,7 +401,10 @@
                 const res = await fetch(gasUrl);
                 const json = await res.json();
                 if (json.status === 'success') {
-                    allProducts = json.data || [];
+                    allProducts = (json.data || []).map(item => ({
+                        ...item,
+                        month: normalizeMonth(item.month)
+                    }));
                     badge.innerText = 'เชื่อมต่อ Google Sheets แล้ว';
                     badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium';
                     populateMonthFilter();
@@ -429,38 +447,53 @@
 
             let totalGmv = 0;
             let totalComm = 0;
-            let totalClicks = 0;
-            let totalOrders = 0;
+            let totalQty = 0;
+            const channelCommMap = {};
 
             filtered.forEach(p => {
-                const gmv = p.price * p.orders;
-                const comm = p.commission > 0 ? p.commission : (gmv * (p.commRate / 100));
+                const gmv = Number(p.price || 0) * Number(p.orders || 0);
+                const comm = Number(p.commission || 0);
                 totalGmv += gmv;
                 totalComm += comm;
-                totalClicks += Number(p.clicks || 0);
-                totalOrders += Number(p.orders || 0);
+                totalQty += Number(p.orders || 0);
+
+                const ch = p.category || 'วิดีโอ';
+                channelCommMap[ch] = (channelCommMap[ch] || 0) + comm;
             });
 
-            const cvr = totalClicks > 0 ? ((totalOrders / totalClicks) * 100).toFixed(2) : '0.00';
+            const effectiveRate = totalGmv > 0 ? ((totalComm / totalGmv) * 100).toFixed(2) : '0.00';
+            const avgCommPerProduct = filtered.length > 0 ? (totalComm / filtered.length) : 0;
+
+            // หาช่องทางทำเงินสูงสุด
+            let topChannel = '-';
+            let topChannelVal = 0;
+            Object.entries(channelCommMap).forEach(([ch, val]) => {
+                if (val > topChannelVal) {
+                    topChannelVal = val;
+                    topChannel = ch;
+                }
+            });
+            const topChannelPct = totalComm > 0 ? ((topChannelVal / totalComm) * 100).toFixed(1) : '0.0';
 
             document.getElementById('kpiCommission').innerText = formatCurrency(totalComm);
+            document.getElementById('kpiSubComm').innerText = `เฉลี่ยค่าคอมฯ ${effectiveRate}% ของยอด GMV`;
             document.getElementById('kpiGmv').innerText = formatCurrency(totalGmv);
-            document.getElementById('kpiOrders').innerText = `จำนวน ${totalOrders.toLocaleString('th-TH')} ออเดอร์`;
-            document.getElementById('kpiClicks').innerText = totalClicks.toLocaleString('th-TH');
-            document.getElementById('kpiProductsCount').innerText = `จากสินค้าทั้งหมด ${filtered.length} รายการ`;
-            document.getElementById('kpiCvr').innerText = cvr + '%';
+            document.getElementById('kpiOrders').innerText = `ขายได้ทั้งหมด ${totalQty.toLocaleString('th-TH')} ชิ้น`;
+            document.getElementById('kpiProductsCount').innerText = filtered.length.toLocaleString('th-TH');
+            document.getElementById('kpiAvgOrder').innerText = `ค่าคอมฯ เฉลี่ย ${formatCurrency(avgCommPerProduct)} / รายการ`;
+            document.getElementById('kpiTopChannel').innerText = topChannel;
+            document.getElementById('kpiTopChannelSub').innerText = totalComm > 0 ? `${formatCurrency(topChannelVal)} (${topChannelPct}%)` : 'ยังไม่มีข้อมูล';
 
-            renderCharts(filtered);
+            renderCharts(filtered, channelCommMap);
             renderTable();
         }
 
-        function renderCharts(filteredProducts) {
-            // 1. กราฟแท่ง/เส้น รายได้แยกตามเดือน (ใช้ข้อมูลทั้งหมดเพื่อดูแนวโน้มรายเดือน)
+        function renderCharts(filteredProducts, channelCommMap) {
+            // 1. กราฟแท่ง รายได้แยกตามเดือน (เรียงจากเดือนเก่าไปใหม่)
             const monthlyMap = {};
             allProducts.forEach(p => {
                 if (!p.month) return;
-                const comm = p.commission > 0 ? p.commission : (p.price * p.orders * (p.commRate / 100));
-                monthlyMap[p.month] = (monthlyMap[p.month] || 0) + comm;
+                monthlyMap[p.month] = (monthlyMap[p.month] || 0) + Number(p.commission || 0);
             });
 
             const sortedMonths = Object.keys(monthlyMap).sort();
@@ -492,16 +525,9 @@
                 }
             });
 
-            // 2. กราฟโดนัท สัดส่วนตามหมวดหมู่ (ตามเดือนที่เลือก)
-            const catMap = {};
-            filteredProducts.forEach(p => {
-                const cat = p.category || 'ทั่วไป';
-                const comm = p.commission > 0 ? p.commission : (p.price * p.orders * (p.commRate / 100));
-                catMap[cat] = (catMap[cat] || 0) + comm;
-            });
-
-            const catLabels = Object.keys(catMap);
-            const catValues = catLabels.map(c => Number(catMap[c].toFixed(2)));
+            // 2. กราฟโดนัท สัดส่วนตามประเภทเนื้อหา
+            const catLabels = Object.keys(channelCommMap);
+            const catValues = catLabels.map(c => Number(channelCommMap[c].toFixed(2)));
 
             const ctxCat = document.getElementById('categoryChart').getContext('2d');
             if (categoryChartInstance) categoryChartInstance.destroy();
@@ -512,7 +538,7 @@
                     labels: catLabels.length ? catLabels : ['ไม่มีข้อมูล'],
                     datasets: [{
                         data: catValues.length ? catValues : [1],
-                        backgroundColor: ['#ff0050', '#00f2fe', '#6366f1', '#10b981', '#f59e0b', '#8b5cf6'],
+                        backgroundColor: ['#ff0050', '#00f2fe', '#6366f1', '#10b981', '#f59e0b'],
                         borderWidth: 0
                     }]
                 },
@@ -533,41 +559,38 @@
             const tbody = document.getElementById('productTableBody');
             tbody.innerHTML = '';
 
-            const filtered = allProducts.filter(p => {
-                const matchMonth = selectedMonth === 'ALL' || p.month === selectedMonth;
-                const matchQuery = (p.name || '').toLowerCase().includes(query) || (p.category || '').toLowerCase().includes(query);
-                return matchMonth && matchQuery;
-            });
+            const filtered = allProducts
+                .filter(p => {
+                    const matchMonth = selectedMonth === 'ALL' || p.month === selectedMonth;
+                    const matchQuery = (p.name || '').toLowerCase().includes(query) || (p.category || '').toLowerCase().includes(query);
+                    return matchMonth && matchQuery;
+                })
+                .sort((a, b) => Number(b.commission || 0) - Number(a.commission || 0));
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400 text-sm">ไม่พบข้อมูลสินค้าในเงื่อนไขที่เลือก</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">ไม่พบข้อมูลสินค้าในเงื่อนไขที่เลือก</td></tr>`;
                 return;
             }
 
             filtered.forEach(p => {
-                const comm = p.commission > 0 ? p.commission : (p.price * p.orders * (p.commRate / 100));
+                const gmv = Number(p.price || 0) * Number(p.orders || 0);
+                const comm = Number(p.commission || 0);
+                const rateDisplay = p.commRate > 0 ? `${p.commRate}%` : (gmv > 0 ? `${((comm / gmv) * 100).toFixed(1)}%` : '0%');
+
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 transition';
                 tr.innerHTML = `
                     <td class="py-3 px-4 text-xs font-medium text-slate-500 whitespace-nowrap">${p.month || '-'}</td>
-                    <td class="py-3 px-4 font-medium text-slate-900 max-w-xs truncate" title="${p.name}">${p.name}</td>
-                    <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">${p.category || 'ทั่วไป'}</span></td>
-                    <td class="py-3 px-4 text-right text-slate-600">฿${Number(p.price).toLocaleString()}</td>
-                    <td class="py-3 px-4 text-right font-medium text-pink-600">${p.commRate}%</td>
-                    <td class="py-3 px-4 text-right text-slate-600">${Number(p.clicks).toLocaleString()}</td>
-                    <td class="py-3 px-4 text-right text-slate-600">${Number(p.orders).toLocaleString()}</td>
+                    <td class="py-3 px-4 font-medium text-slate-900 max-w-md truncate" title="${p.name}">${p.name}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">${p.category || 'วิดีโอ'}</span></td>
+                    <td class="py-3 px-4 text-right text-slate-600">฿${Number(p.price).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="py-3 px-4 text-right font-medium text-pink-600">${rateDisplay}</td>
+                    <td class="py-3 px-4 text-right text-slate-700 font-medium">${Number(p.orders).toLocaleString()}</td>
+                    <td class="py-3 px-4 text-right text-slate-600">${formatCurrency(gmv)}</td>
                     <td class="py-3 px-4 text-right font-semibold text-emerald-600">${formatCurrency(comm)}</td>
-                    <td class="py-3 px-4 text-center">
-                        ${p.link ? `<button onclick="copyLink('${p.link}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2.5 py-1 rounded-lg transition">คัดลอก</button>` : '<span class="text-xs text-slate-300">-</span>'}
-                    </td>
                 `;
                 tbody.appendChild(tr);
             });
-        }
-
-        function copyLink(link) {
-            navigator.clipboard.writeText(link);
-            showToast('คัดลอกลิงก์สินค้าเรียบร้อยแล้ว!');
         }
 
         // การจัดการ Modal
@@ -576,6 +599,7 @@
             openModal('configModal');
         }
         function openExcelModal() {
+            rawUploadedRows = [];
             parsedExcelItems = [];
             document.getElementById('excelFileInput').value = '';
             document.getElementById('excelPreviewContainer').classList.add('hidden');
@@ -614,63 +638,143 @@
             fetchFromGoogleSheet();
         }
 
-        // อ่านและแปลงไฟล์ Excel (.xlsx, .xls, .csv)
-        function handleExcelFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+        // อ่านไฟล์ Excel หลายไฟล์พร้อมกันได้
+        async function handleExcelFiles(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-
-                    parsedExcelItems = rawRows.map(row => {
-                        // ระบบจับคู่ชื่อคอลัมน์อัตโนมัติ (รองรับทั้งภาษาไทย อังกฤษ และไฟล์ Export จาก TikTok)
-                        const keys = Object.keys(row);
-                        const findVal = (patterns) => {
-                            const foundKey = keys.find(k => patterns.some(p => k.toLowerCase().includes(p)));
-                            return foundKey ? row[foundKey] : '';
-                        };
-
-                        const cleanNum = (val) => {
-                            if (typeof val === 'number') return val;
-                            const num = parseFloat(String(val).replace(/[^0-9.-]+/g, ''));
-                            return isNaN(num) ? 0 : num;
-                        };
-
-                        const name = String(findVal(['ชื่อสินค้า', 'product name', 'product', 'item', 'สินค้า'])).trim();
-                        const category = String(findVal(['หมวดหมู่', 'category', 'กลุ่ม']) || 'ทั่วไป').trim();
-                        const price = cleanNum(findVal(['ราคา', 'price', 'unit price']));
-                        const commRate = cleanNum(findVal(['อัตราค่าคอม', 'commrate', 'commission rate', 'ค่าคอมฯ (%)', 'rate', '%']));
-                        const clicks = cleanNum(findVal(['คลิก', 'click', 'views', 'ยอดคลิก']));
-                        const orders = cleanNum(findVal(['ออเดอร์', 'คำสั่งซื้อ', 'order', 'sold', 'จำนวนขาย']));
-                        let commission = cleanNum(findVal(['ค่าคอมมิชชั่น', 'รายได้', 'commission', 'est. commission', 'earned']));
-                        const link = String(findVal(['ลิงก์', 'link', 'url'])).trim();
-
-                        if (commission === 0 && price > 0 && orders > 0 && commRate > 0) {
-                            commission = Number((price * orders * (commRate / 100)).toFixed(2));
-                        }
-
-                        return { name, category, price, commRate, clicks, orders, commission, link };
-                    }).filter(item => item.name !== '');
-
-                    renderExcelPreview();
-                } catch (err) {
-                    console.error(err);
-                    showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบรูปแบบไฟล์', true);
+            rawUploadedRows = [];
+            try {
+                for (const file of files) {
+                    const buffer = await file.arrayBuffer();
+                    const workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+                    rawUploadedRows.push(...rows);
                 }
+                reprocessLoadedFiles();
+            } catch (err) {
+                console.error(err);
+                showToast('ไม่สามารถอ่านไฟล์ Excel ได้ กรุณาตรวจสอบไฟล์', true);
+            }
+        }
+
+        // ประมวลผลและรวมยอดตาม (เดือน + ชื่อสินค้า) เพื่อไม่ให้ชีทบวมและตัวเลขแม่นยำ 100%
+        function reprocessLoadedFiles() {
+            const mode = document.getElementById('monthModeSelect').value;
+            const manualBox = document.getElementById('manualMonthBox');
+            const manualMonthVal = document.getElementById('excelTargetMonth').value;
+
+            if (mode === 'MANUAL_MONTH') {
+                manualBox.classList.remove('hidden');
+            } else {
+                manualBox.classList.add('hidden');
+            }
+
+            if (!rawUploadedRows.length) return;
+
+            const cleanNum = (val) => {
+                if (typeof val === 'number') return isNaN(val) ? 0 : val;
+                const num = parseFloat(String(val).replace(/[^0-9.-]+/g, ''));
+                return isNaN(num) ? 0 : num;
             };
-            reader.readAsArrayBuffer(file);
+
+            // ตรวจสอบว่าเป็นไฟล์รายงานระดับออเดอร์ของ TikTok หรือไม่ (มีคอลัมน์ 'หมายเลขคำสั่งซื้อ' หรือ 'วันที่สั่งซื้อ')
+            const groupedMap = {};
+
+            rawUploadedRows.forEach(row => {
+                // ข้ามรายการที่ยกเลิก/ไม่ชำระเงิน (ถ้ามีคอลัมน์สถานะ)
+                const status = String(row['สถานะการชำระคำสั่งซื้อ'] || row['Order status'] || '').trim();
+                if (status && (status.includes('ยกเลิก') || status.toLowerCase().includes('cancel') || status.includes('ไม่สำเร็จ'))) {
+                    return;
+                }
+
+                const name = String(row['ชื่อสินค้า'] || row['Product name'] || row['Product'] || '').trim();
+                if (!name) return;
+
+                // หาเดือนจาก 'วันที่สั่งซื้อ' หรือใช้เดือนที่ผู้ใช้เลือก
+                let rowMonth = manualMonthVal;
+                if (mode === 'AUTO_ORDER_DATE') {
+                    const orderDateRaw = row['วันที่สั่งซื้อ'] || row['Order created time'] || row['Month'] || '';
+                    const detected = normalizeMonth(orderDateRaw);
+                    if (/^\d{4}-\d{2}$/.test(detected)) {
+                        rowMonth = detected;
+                    }
+                }
+                if (!rowMonth) return;
+
+                // ประเภทเนื้อหา (วิดีโอ / โชว์เคส / LIVE / แชร์ลิงก์)
+                const category = String(row['ประเภทเนื้อหา'] || row['Content type'] || row['หมวดหมู่'] || 'วิดีโอ').trim();
+
+                // จำนวนสินค้าที่ขายได้ (หักคืนเงินถ้ามี)
+                const soldQty = row['สินค้าที่ขายได้'] !== undefined
+                    ? Math.max(0, cleanNum(row['สินค้าที่ขายได้']) - cleanNum(row['สินค้าที่มีการคืนเงิน']))
+                    : (cleanNum(row['Orders']) || 1);
+
+                const gmvVal = row['GMV'] !== undefined ? cleanNum(row['GMV']) : (cleanNum(row['ราคา'] || row['Price']) * soldQty);
+
+                // ยอดค่าคอมมิชชั่น: ใช้ 'ยอดรายได้รวมสุดท้าย' เป็นหลัก หากไม่มีให้รวมค่าคอมฯ มาตรฐาน + โฆษณาร้านค้า
+                let commVal = 0;
+                if (row['ยอดรายได้รวมสุดท้าย'] !== undefined && row['ยอดรายได้รวมสุดท้าย'] !== '') {
+                    commVal = cleanNum(row['ยอดรายได้รวมสุดท้าย']);
+                } else if (row['ค่าคอมมิชชั่นมาตรฐาน'] !== undefined || row['ค่าคอมมิชชั่นโฆษณาร้านค้า'] !== undefined) {
+                    commVal = cleanNum(row['ค่าคอมมิชชั่นมาตรฐาน']) + cleanNum(row['ค่าคอมมิชชั่นโฆษณาร้านค้า']);
+                } else if (row['ค่าคอมมิชชั่นมาตรฐานโดยประมาณ'] !== undefined) {
+                    commVal = cleanNum(row['ค่าคอมมิชชั่นมาตรฐานโดยประมาณ']) + cleanNum(row['ค่าคอมมิชชั่นโฆษณาร้านค้าโดยประมาณ']);
+                } else {
+                    commVal = cleanNum(row['Commission'] || row['ค่าคอมมิชชั่น']);
+                }
+
+                // เรทเปอร์เซ็นต์ค่าคอมฯ
+                const stdRate = cleanNum(row['มาตรฐาน']);
+                const shopAdRate = cleanNum(row['โฆษณาร้านค้า']);
+                const explicitRate = stdRate + shopAdRate || cleanNum(row['CommRate']);
+
+                const key = `${rowMonth}|||${name}`;
+                if (!groupedMap[key]) {
+                    groupedMap[key] = {
+                        month: rowMonth,
+                        name: name,
+                        category: category,
+                        totalGmv: 0,
+                        totalOrders: 0,
+                        totalCommission: 0,
+                        explicitRate: explicitRate,
+                        clicks: cleanNum(row['Clicks'] || row['คลิก']),
+                        link: String(row['Link'] || row['ลิงก์'] || '').trim()
+                    };
+                }
+
+                groupedMap[key].totalGmv += gmvVal;
+                groupedMap[key].totalOrders += soldQty;
+                groupedMap[key].totalCommission += commVal;
+            });
+
+            parsedExcelItems = Object.values(groupedMap).map(g => {
+                const avgPrice = g.totalOrders > 0 ? Number((g.totalGmv / g.totalOrders).toFixed(2)) : 0;
+                const calcRate = g.totalGmv > 0 ? Number(((g.totalCommission / g.totalGmv) * 100).toFixed(2)) : g.explicitRate;
+                return {
+                    month: g.month,
+                    name: g.name,
+                    category: g.category,
+                    price: avgPrice,
+                    commRate: calcRate,
+                    clicks: g.clicks,
+                    orders: g.totalOrders,
+                    commission: Number(g.totalCommission.toFixed(2)),
+                    link: g.link
+                };
+            }).sort((a, b) => b.commission - a.commission);
+
+            renderExcelPreview();
         }
 
         function renderExcelPreview() {
             const container = document.getElementById('excelPreviewContainer');
             const tbody = document.getElementById('excelPreviewBody');
             const countSpan = document.getElementById('excelRowCount');
+            const monthsSpan = document.getElementById('excelMonthsDetected');
+            const commSpan = document.getElementById('excelTotalCommPreview');
             const btnUpload = document.getElementById('btnUploadExcel');
 
             tbody.innerHTML = '';
@@ -679,19 +783,26 @@
             if (parsedExcelItems.length === 0) {
                 container.classList.add('hidden');
                 btnUpload.disabled = true;
-                showToast('ไม่พบคอลัมน์ชื่อสินค้าในไฟล์ กรุณาใช้ไฟล์ตัวอย่าง', true);
+                showToast('ไม่พบข้อมูลสินค้าในไฟล์ กรุณาตรวจสอบรูปแบบไฟล์ Excel', true);
                 return;
             }
 
-            parsedExcelItems.slice(0, 50).forEach(item => {
+            const detectedMonths = [...new Set(parsedExcelItems.map(i => i.month))].sort();
+            const totalComm = parsedExcelItems.reduce((sum, i) => sum + i.commission, 0);
+
+            monthsSpan.innerText = detectedMonths.join(', ');
+            commSpan.innerText = formatCurrency(totalComm);
+
+            parsedExcelItems.slice(0, 60).forEach(item => {
+                const gmv = item.price * item.orders;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="p-2 truncate max-w-[180px]" title="${item.name}">${item.name}</td>
+                    <td class="p-2 whitespace-nowrap text-slate-500">${item.month}</td>
+                    <td class="p-2 truncate max-w-[200px]" title="${item.name}">${item.name}</td>
                     <td class="p-2">${item.category}</td>
-                    <td class="p-2 text-right">฿${item.price.toLocaleString()}</td>
-                    <td class="p-2 text-right">${item.clicks.toLocaleString()}</td>
                     <td class="p-2 text-right">${item.orders.toLocaleString()}</td>
-                    <td class="p-2 text-right font-medium text-emerald-600">฿${item.commission.toLocaleString()}</td>
+                    <td class="p-2 text-right">฿${gmv.toLocaleString('th-TH', { maximumFractionDigits: 0 })}</td>
+                    <td class="p-2 text-right font-medium text-emerald-600">฿${item.commission.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -700,29 +811,21 @@
             btnUpload.disabled = false;
         }
 
-        // ส่งข้อมูล Excel ขึ้น Google Sheets
+        // ส่งข้อมูล Excel ขึ้น Google Sheets (รองรับหลายเดือนพร้อมกัน)
         async function uploadExcelToSheet() {
             const gasUrl = getGasUrl();
-            const targetMonth = document.getElementById('excelTargetMonth').value;
             const replaceExisting = document.getElementById('replaceMonthCheck').checked;
+            const monthsInBatch = [...new Set(parsedExcelItems.map(i => i.month))];
 
-            if (!targetMonth) {
-                showToast('กรุณาระบุเดือนของข้อมูล', true);
-                return;
-            }
-
-            // กรณีไม่ได้เชื่อม Google Sheets ให้ทดสอบแสดงผลบนหน้าเว็บชั่วคราว
             if (!gasUrl) {
                 if (replaceExisting) {
-                    allProducts = allProducts.filter(p => p.month !== targetMonth);
+                    allProducts = allProducts.filter(p => !monthsInBatch.includes(p.month));
                 }
-                const newItems = parsedExcelItems.map(item => ({ ...item, month: targetMonth }));
-                allProducts = [...newItems, ...allProducts];
+                allProducts = [...parsedExcelItems, ...allProducts];
                 populateMonthFilter();
-                document.getElementById('monthFilter').value = targetMonth;
                 updateDashboard();
                 closeModal('excelModal');
-                showToast(`อัปเดตข้อมูลจำลอง ${newItems.length} รายการ (กรุณาตั้งค่าชีทเพื่อบันทึกถาวร)`);
+                showToast(`อัปเดตข้อมูลจำลอง ${parsedExcelItems.length} รายการ (กรุณาตั้งค่าชีทเพื่อบันทึกถาวร)`);
                 return;
             }
 
@@ -731,25 +834,30 @@
             btn.innerText = 'กำลังบันทึกข้อมูลลงชีท...';
 
             try {
-                const res = await fetch(gasUrl, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        action: 'upload_excel',
-                        month: targetMonth,
-                        replaceExisting: replaceExisting,
-                        items: parsedExcelItems
-                    })
-                });
-                const json = await res.json();
-                if (json.status === 'success') {
-                    closeModal('excelModal');
-                    showToast(`บันทึกข้อมูล ${json.count} รายการลง Google Sheets สำเร็จ!`);
-                    await fetchFromGoogleSheet();
-                    document.getElementById('monthFilter').value = targetMonth;
-                    updateDashboard();
-                } else {
-                    throw new Error(json.message || 'บันทึกไม่สำเร็จ');
+                // ส่งข้อมูลแยกทีละเดือนเพื่อให้ Apps Script ตัวเดิมหรือตัวใหม่ทำงานได้สมบูรณ์
+                let totalSaved = 0;
+                for (const m of monthsInBatch) {
+                    const itemsForMonth = parsedExcelItems.filter(i => i.month === m);
+                    const res = await fetch(gasUrl, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            action: 'upload_excel',
+                            month: m,
+                            replaceExisting: replaceExisting,
+                            items: itemsForMonth
+                        })
+                    });
+                    const json = await res.json();
+                    if (json.status === 'success') {
+                        totalSaved += (json.count || itemsForMonth.length);
+                    } else {
+                        throw new Error(json.message || 'บันทึกไม่สำเร็จ');
+                    }
                 }
+
+                closeModal('excelModal');
+                showToast(`บันทึกข้อมูล ${totalSaved} รายการ (${monthsInBatch.length} เดือน) สำเร็จ!`);
+                await fetchFromGoogleSheet();
             } catch (err) {
                 console.error(err);
                 showToast('เกิดข้อผิดพลาด: ' + err.message, true);
@@ -763,20 +871,17 @@
         async function addSingleProduct(e) {
             e.preventDefault();
             const gasUrl = getGasUrl();
-            const price = parseFloat(document.getElementById('prodPrice').value) || 0;
-            const commRate = parseFloat(document.getElementById('prodCommRate').value) || 0;
-            const orders = parseInt(document.getElementById('prodOrders').value) || 0;
 
             const newItem = {
                 month: document.getElementById('prodMonth').value,
                 name: document.getElementById('prodName').value.trim(),
                 category: document.getElementById('prodCategory').value,
-                price: price,
-                commRate: commRate,
-                clicks: parseInt(document.getElementById('prodClicks').value) || 0,
-                orders: orders,
-                commission: Number((price * orders * (commRate / 100)).toFixed(2)),
-                link: document.getElementById('prodLink').value.trim()
+                price: parseFloat(document.getElementById('prodPrice').value) || 0,
+                commRate: parseFloat(document.getElementById('prodCommRate').value) || 0,
+                clicks: 0,
+                orders: parseInt(document.getElementById('prodOrders').value) || 1,
+                commission: parseFloat(document.getElementById('prodCommission').value) || 0,
+                link: ''
             };
 
             if (!gasUrl) {
@@ -815,18 +920,6 @@
                 btn.disabled = false;
                 btn.innerText = 'บันทึกข้อมูล';
             }
-        }
-
-        // สร้างไฟล์ Excel ตัวอย่างให้ดาวน์โหลด
-        function downloadTemplateExcel() {
-            const templateData = [
-                { "ชื่อสินค้า": "สเปรย์ขจัดกลิ่นอับ WIBWUB", "หมวดหมู่": "อุปกรณ์รถยนต์", "ราคา": 149, "ค่าคอมฯ (%)": 15, "คลิก": 1200, "ออเดอร์": 75, "ค่าคอมมิชชั่น": 1676.25, "ลิงก์": "https://vt.tiktok.com/ZS_sample1/" },
-                { "ชื่อสินค้า": "น้ำยาเช็ดกระจก LIBITU T88", "หมวดหมู่": "อุปกรณ์รถยนต์", "ราคา": 189, "ค่าคอมฯ (%)": 12, "คลิก": 950, "ออเดอร์": 50, "ค่าคอมมิชชั่น": 1134.00, "ลิงก์": "https://vt.tiktok.com/ZS_sample2/" }
-            ];
-            const ws = XLSX.utils.json_to_sheet(templateData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "TikTok_Affiliate");
-            XLSX.writeFile(wb, "template_tiktok_affiliate.xlsx");
         }
 
         // เริ่มต้นทำงาน
